@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>哈基蜂：老公我愛你</title>
+    <style>
+        body {
+            margin: 0; padding: 0; overflow: hidden;
+            background: radial-gradient(circle, #fff0f5, #ffdee9);
+            height: 100vh; cursor: pointer;
+            display: flex; justify-content: center; align-items: center;
+            font-family: "Microsoft JhengHei", sans-serif;
+        }
+
+        #start-hint {
+            font-size: 28px; color: #ff69b4; font-weight: bold;
+            z-index: 100; text-align: center;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        #bee-container {
+            position: absolute; transition: all 1.5s ease-in-out;
+            display: none; text-align: center; z-index: 50;
+            cursor: pointer;
+        }
+
+        .bee-img { 
+            width: 250px; 
+            filter: drop-shadow(5px 5px 15px rgba(0,0,0,0.1)); 
+        }
+
+        /* 【核心修正】垂直往下移動愛心 */
+        .rainbow-heart-gif { 
+            position: absolute; 
+            bottom: 50px; /* 從 120px 降到 50px，垂直往下移 */
+            left: 45%;    /* 微調水平位置到哈基蜂正下方 */
+            transform: translateX(-50%);
+            width: 85px;  
+            z-index: 51;
+            pointer-events: none; 
+            animation: beat 0.6s infinite alternate;
+        }
+
+        @keyframes beat { 
+            from { transform: translateX(-50%) scale(1); } 
+            to { transform: translateX(-50%) scale(1.15); } 
+        }
+
+        .love-text {
+            font-size: 32px; color: #e91e63; font-weight: bold; 
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 30px; border-radius: 50px; margin-top: 5px;
+            box-shadow: 0 4px 20px rgba(255, 105, 180, 0.3);
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .fountain-heart {
+            position: fixed; bottom: -50px;
+            font-size: 35px; pointer-events: none;
+            z-index: 99;
+            animation: flowUp 3s forwards ease-out;
+        }
+
+        @keyframes flowUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body onclick="startExperience()">
+
+    <div id="start-hint">
+        🐝 點擊畫面 🐝<br>
+        讓哈基蜂對老公表白
+    </div>
+
+    <!-- 背景音樂 -->
+    <audio id="bgm" src="music.mp3" loop></audio>
+
+    <div id="bee-container" onclick="burstHearts(event)">
+        <!-- 您的哈基蜂圖片 -->
+        <img src="hajibee.png" class="bee-img">
+        
+        <!-- 下移後的 heart.gif -->
+        <img src="heart.gif" class="rainbow-heart-gif">
+        
+        <br>
+        <div id="love-msg" class="love-text">貼貼~</div>
+    </div>
+
+    <script>
+        let isStarted = false;
+        const bee = document.getElementById('bee-container');
+        const hint = document.getElementById('start-hint');
+        const msgElement = document.getElementById('love-msg');
+        const bgm = document.getElementById('bgm');
+
+        const messages = ["我喜歡妳！", "我愛妳唷老公！", "muamua~", "抱抱~", "貼貼~"];
+
+        function startExperience() {
+            if (isStarted) return;
+            isStarted = true;
+
+            hint.style.display = 'none';
+            bee.style.display = 'block';
+
+            // 播放 MP3
+            bgm.play().catch(e => console.log("播放失敗:", e));
+
+            moveBee();
+            setInterval(moveBee, 2500); 
+        }
+
+        function moveBee() {
+            msgElement.innerText = messages[Math.floor(Math.random() * messages.length)];
+            const x = Math.random() * (window.innerWidth - 250);
+            const y = Math.random() * (window.innerHeight - 350);
+            const scale = 0.8 + Math.random() * 0.6;
+            bee.style.left = `${x}px`;
+            bee.style.top = `${y}px`;
+            bee.style.transform = `scale(${scale})`;
+        }
+
+        function burstHearts(event) {
+            event.stopPropagation();
+            const heartIcons = ['❤️', '💖', '🌈', '💕', '✨', '🌸', '🐝', '🍯'];
+            
+            for (let i = 0; i < 35; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'fountain-heart';
+                    heart.innerText = heartIcons[Math.floor(Math.random() * heartIcons.length)];
+                    
+                    heart.style.left = Math.random() * 100 + "vw";
+                    heart.style.fontSize = (Math.random() * 20 + 25) + "px";
+                    heart.style.animationDuration = (Math.random() * 2 + 1.5) + "s";
+                    
+                    document.body.appendChild(heart);
+                    setTimeout(() => heart.remove(), 3500);
+                }, i * 60);
+            }
+        }
+    </script>
+</body>
+</html>
